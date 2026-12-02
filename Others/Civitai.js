@@ -15,7 +15,17 @@
 // @resource buttonCSS https://raw.githubusercontent.com/SSamuelH/profiles/refs/heads/main/deps/css/button.css
 // ==/UserScript==
 (function () {
-    const targetNode = document.body;
+    const contentRootNodeName = "mantine-Container-root"
+    const scrollAreaRootNodeName = "mantine-ScrollArea-root"
+    const bodyNode = document.body;
+    const mainNode = bodyNode.querySelector("main")
+    const scrollAreaRootNode = mainNode.querySelector("." + scrollAreaRootNodeName)
+    console.log(scrollAreaRootNode)
+
+    const test = function() {
+    }
+
+    test()
 
     const config = {childList: true, subtree: true};
     const callback = function (mutationsList) {
@@ -38,7 +48,7 @@
         }
     };
     const observer = new MutationObserver(callback);
-    observer.observe(targetNode, config);
+    observer.observe(bodyNode, config);
 
     const init = () => timer(500, check)
 
@@ -52,15 +62,58 @@
         }
     }
 
+    // 获取元素节点前缀
+    const getPrefix = function () {
+        const contentRootNode = bodyNode.querySelector(`.${contentRootNodeName}`)
+        if (contentRootNode) {
+            let classList = contentRootNode.className.split(' ')
+            let className = classList[0]
+
+            let prefix = className.substring(0, className.indexOf('_'))
+            return prefix
+        }
+
+        if (contentRootNode && contentRootNode.firstChild) {
+            let classList = contentRootNode.firstChild.className.split(' ')
+            let className = classList[0]
+            let prefix = className.substring(0, className.indexOf('_'))
+            return prefix
+        }
+    }
+    const ePrefix = getPrefix()
+    console.log('元素前缀：', ePrefix)
+
+    const getSepPrefix = function () {
+        let separator = mainNode.querySelector('[role$="separator"]');
+        console.log(separator)
+
+        if (separator) {
+            let classList = separator.className.split(' ')
+            let className = classList[0]
+
+            let prefix = className.substring(0, className.indexOf('_'))
+            return prefix
+        }
+    }
+    const sepPrefix = getSepPrefix()
+    console.log('分隔符前缀：', sepPrefix)
+
+    // 获取标题
     const getTitle = () => {
         // 看看有没有标题栏
-        let title_column = document.querySelector('.mantine-yoffm');
-        if(!title_column) {
-            title_column = document.querySelector('.mantine-Stack-root');
+        if(ePrefix) {
+            let title_column = bodyNode.querySelector(`.${ePrefix}_title`);
+            console.log(`.${ePrefix}_title`)
+            if (title_column) {
+                console.log(title_column.innerText);
+                return title_column
+            }
         }
+
+        let title_column = document.querySelector('.mantine-Stack-root');
         if (title_column) {
             let title = title_column.querySelector('.mantine-Title-root');
-            // console.log(title.innerText);
+            console.log(title.innerText);
             return title
         } else {
             console.log('not found');
@@ -68,11 +121,25 @@
         }
     }
 
-// 初始化
+    // 获取副标题
+    const getSubtitle = () => {
+        if(sepPrefix) {
+            let title_column = mainNode.querySelector(`.${sepPrefix}_filledBlue`);
+            console.log(`.${sepPrefix}_title`)
+
+            if (title_column) {
+                return title_column.innerText
+            }
+        }
+    }
+
+    // 初始化
     init()
 
+    // 复制方法
     const copy = function () {
         let title = getTitle()
+        let subtitle =  getSubtitle()
         let name = title.innerText.trim()
         let json = {}
 
@@ -96,20 +163,22 @@
 
                 console.log(json)
                 if(json['Type'] && json['AIR']) {
-                    let modelVersion = undefined;
+                    let modelVersion = getSubtitle();
 
-                    let area = document.querySelector('.mantine-ScrollArea-root');
-                    if(area) {
-                        let list = area.querySelectorAll('.mantine-Group-root');
-                        console.log(list);
-                        for (const node of list) {
-                            let button = node.querySelector('button');
-                            if(button) {
-                                let button_hover = button?.style.getPropertyValue('--button-hover') || 'none';
-                                if(button_hover == 'var(--mantine-color-blue-filled-hover)') {
-                                    // console.log(button.innerText, " true")
-                                    modelVersion = button.innerText;
-                                    break;
+                    if(!modelVersion) {
+                        let area = document.querySelector('.mantine-ScrollArea-root');
+                        if(area) {
+                            let list = area.querySelectorAll('.mantine-Group-root');
+                            console.log(list);
+                            for (const node of list) {
+                                let button = node.querySelector('button');
+                                if(button) {
+                                    let button_hover = button?.style.getPropertyValue('--button-hover') || 'none';
+                                    if(button_hover == 'var(--mantine-color-blue-filled-hover)') {
+                                        // console.log(button.innerText, " true")
+                                        modelVersion = button.innerText;
+                                        break;
+                                    }
                                 }
                             }
                         }
