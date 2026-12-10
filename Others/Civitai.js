@@ -21,6 +21,8 @@
     const mainNode = bodyNode.querySelector("main")
     const scrollAreaRootNode = mainNode.querySelector("." + scrollAreaRootNodeName)
     console.log(scrollAreaRootNode)
+    let ePrefix
+    let sepPrefix
 
     const test = function() {
     }
@@ -50,9 +52,14 @@
     const observer = new MutationObserver(callback);
     observer.observe(bodyNode, config);
 
-    const init = () => timer(500, check)
+    const init = () => timer(1000, check)
 
     const check = function () {
+        ePrefix = getPrefix()
+        console.log('元素前缀：', ePrefix)
+        sepPrefix = getSepPrefix()
+        console.log('分隔符前缀：', sepPrefix)
+
         // 看看有没有标题栏
         let title_column = getTitle()
         if (title_column) {
@@ -80,8 +87,6 @@
             return prefix
         }
     }
-    const ePrefix = getPrefix()
-    console.log('元素前缀：', ePrefix)
 
     const getSepPrefix = function () {
         let separator = mainNode.querySelector('[role$="separator"]');
@@ -95,8 +100,6 @@
             return prefix
         }
     }
-    const sepPrefix = getSepPrefix()
-    console.log('分隔符前缀：', sepPrefix)
 
     // 获取标题
     const getTitle = () => {
@@ -113,8 +116,12 @@
         let title_column = document.querySelector('.mantine-Stack-root');
         if (title_column) {
             let title = title_column.querySelector('.mantine-Title-root');
-            console.log(title.innerText);
-            return title
+            if(title) {
+                console.log(title.innerText);
+                return title
+            } else {
+                console.log("尚未检查到Title元素");
+            }
         } else {
             console.log('not found');
             return
