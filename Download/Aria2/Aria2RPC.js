@@ -18,7 +18,7 @@ function getShort5() {
     return crypto.randomUUID().slice(0, 5);
 }
 
-function download(name, dir, referer, url) {
+function Aria2Download(name, dir, referer, url) {
     const uuid = formatDate(new Date(), 'YYYYMMddhhmm') + getShort5()
 
     let jsonTemp = {
