@@ -5098,7 +5098,10 @@ try {
     // END 在这上面增加新代码
 
     // ===== 快捷键：' 切换数据汇总面板，ESC 关闭面板 =====
-    function toggleUsagePanel() {
+    /*
+    * Summary: 数据汇总标签
+    * */
+    function toggleUsagePanel(tabName) {
         let box = gE('#hvAABox');
         if (!box) {
             // 面板尚未创建，先创建它
@@ -5106,12 +5109,12 @@ try {
             box = gE('#hvAABox');
             box.style.display = 'block';
             // 切换到数据汇总标签
-            const usageMenu = gE('.hvAATabmenu>span[name="Summary"]');
+            const usageMenu = gE(`.hvAATabmenu>span[name="${tabName}"]`);
             usageMenu?.click();
             return;
         }
 
-        const usageTab = gE('#hvAATab-Summary');
+        const usageTab = gE(`#hvAATab-${tabName}`);
         const isVisible = box.style.display !== 'none';
         const isUsageActive = usageTab && usageTab.style.display === 'block';
 
@@ -5121,7 +5124,7 @@ try {
         } else {
             // 打开并切换到数据汇总
             box.style.display = 'block';
-            const usageMenu = gE('.hvAATabmenu>span[name="Summary"]');
+            const usageMenu = gE(`.hvAATabmenu>span[name="${tabName}"]`);
             usageMenu?.click();
         }
     }
@@ -5142,9 +5145,14 @@ try {
         }
 
         // ' 键：切换数据汇总面板
-        if (e.key === "'") {
+        if (e.key === "'" || e.key === "F2") {
             e.preventDefault();
-            toggleUsagePanel();
+            toggleUsagePanel('Summary');
+        }
+        // F1 键：切换数据记录面板
+        if (e.key === ";" || e.key === "F1") {
+            e.preventDefault();
+            toggleUsagePanel('Usage');
         }
     }, false);
     // ===== 快捷键结束 =====
