@@ -76,6 +76,7 @@ const source_name_match = /(\w*)_source/;
     console.log(" Pawchive start ");
 
     const targetNode = document.body;
+    let lastUrl = window.location.href;
 
     function test() {
         let node = targetNode.querySelector('.fluid_video_wrapper');
@@ -124,7 +125,6 @@ const source_name_match = /(\w*)_source/;
                 }
             }
         } else if (href.match(userHrefMatch)) {
-
             console.log(" 当前在用户页面 ", href);
             for (const mutation of mutationsList) {
                 if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
@@ -152,6 +152,14 @@ const source_name_match = /(\w*)_source/;
             console.log(" 不知道在哪： ", href);
         }
 
+        const currentUrl = window.location.href;
+        // 仅当 URL 确实发生变化时才处理，避免过于频繁触发
+        if (currentUrl !== lastUrl) {
+            lastUrl = currentUrl;
+            console.log('通过 DOM 变化检测到路由切换:', currentUrl);
+            // 执行处理逻辑
+            setCSS()
+        }
     };
     const observer = new MutationObserver(callback);
     observer.observe(targetNode, config);
@@ -522,6 +530,7 @@ const source_name_match = /(\w*)_source/;
         dealUserPostlist()
         showViewAndLike(body)
 
+        setCSS()
         check()
     }
 
@@ -850,10 +859,11 @@ const source_name_match = /(\w*)_source/;
         return profileData;
     }
 
-    const buttonCSS = GM_getResourceText("buttonCSS");
-    GM_addStyle(buttonCSS);
-    const popupCSS = GM_getResourceText("popupCSS");
-    GM_addStyle(popupCSS);
+    function setCSS(){
+        console.log("setCSS")
+        const buttonCSS = GM_getResourceText("buttonCSS");
+        GM_addStyle(buttonCSS);
+    }
 
     function getPostId() {
         let matchArray = window.location.href.match(hrefMatch);
