@@ -17,8 +17,6 @@ const buttonGroup = {
     "下载文本内容": {"name": "downloadContent", "func": "downloadContent", "color": "yellow"},
     "设置": {"name": "config", "func": "config", "color": "black"},
 };
-console.log(" KemonoAndCommer init ");
-
 const configButGroup = {
     "显示位置": {"name": "showPosition", "func": "showPosition"},
     "按钮大小": {"name": "changeSize", "func": "changeSize"},
@@ -30,8 +28,6 @@ const btnTBPx = 50;
 const btnLRPx = 10;
 
 (function () {
-    console.log(" KemonoAndCommer init ");
-
     const targetNode = document.body;
 
     function test() {
@@ -235,7 +231,7 @@ const btnLRPx = 10;
 
             btn.textContent = buttonName;
             btn.addEventListener('click', (event) => {
-                funcs[buttonGroup[buttonName].func](event);
+                funcs[configButGroup[buttonName].func](event);
             });
 
             if (!btn.textContent) {
@@ -443,4 +439,8 @@ const btnLRPx = 10;
         }
     }
 
+    const buttonCSS = GM_getResourceText("buttonCSS");
+    GM_addStyle(buttonCSS);
+    const popupCSS = GM_getResourceText("popupCSS");
+    GM_addStyle(popupCSS);
 })();
