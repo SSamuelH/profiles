@@ -2822,7 +2822,7 @@ const $battle = {
                 $element('li', $battle.node.items);
                 return;
             }
-            console.log('load_items: ', name)
+            // console.log('load_items: ', name)
             const stock = $item.count(name);
 
             let name_text = CNFlag ? inputTranslator(name) : name;
@@ -3618,9 +3618,9 @@ const $persona = {
         _top.node.div.classList.remove('hvut-top-warn');
         _top.node.persona.firstElementChild.classList.remove('hvut-warn');
         _top.node.stamina.firstElementChild.classList.remove('hvut-warn', 'hvut-bonus');
-        console.log("warn : ", $qsa('#stamina_restore > div > div', doc).map((d) => d.textContent.trim()))
-        console.log("warn : ", $qsa('#stamina_restore > div > div', doc).map((d) => d.textContent.trim()).filter(text => text))
-        console.log("warn : ", $qsa('#stamina_restore .fcr', doc).map((d) => d.textContent.trim()))
+        // console.log("warn : ", $qsa('#stamina_restore > div > div', doc).map((d) => d.textContent.trim()))
+        // console.log("warn : ", $qsa('#stamina_restore > div > div', doc).map((d) => d.textContent.trim()).filter(text => text))
+        // console.log("warn : ", $qsa('#stamina_restore .fcr', doc).map((d) => d.textContent.trim()))
         _player.warn = $qsa('#stamina_restore > div > div', doc).map((d) => d.textContent.trim()).filter(text => text); // Repair weapon, Repair armor, Check equipment, Check attributes
         // _player.warn = $qsa('#stamina_restore .fcr', doc).map((d) => d.textContent.trim()); // Repair weapon, Repair armor, Check equipment, Check attributes
 
