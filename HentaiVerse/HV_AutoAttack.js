@@ -139,6 +139,7 @@ try {
         console.log(`${state ? 'Start' : 'End'} ${name}\n`, JSON.parse(JSON.stringify(asyncList)));
     }
     function logSwitchAsyncTask(args) {
+        // console.log('logSwitchAsyncTask')
         try{
             const argsStr = Array.from(args).join(',');
             const name = `${args.callee.name}${argsStr === '' ? argsStr : `(${argsStr})`}`;
@@ -427,7 +428,9 @@ try {
         return new Promise(resolve => setTimeout(resolve, ms));
     }
 
+    // 空闲任务
     async function asyncOnIdle() { try {
+        // console.log('asyncOnIdle')
         if(getValue('disabled')){
             await pauseAsync(_1s);
             return await asyncOnIdle();
@@ -450,11 +453,20 @@ try {
                 notBattleReady ||= !checked;
             } catch (e) {console.error(e)}})(),
         ]);
+        console.log('notBattleReady: ', notBattleReady)
         if (notBattleReady) {
             return;
         }
-        if (g('option').idleArena && g('option').idleArenaValue) {
+
+        // console.log('idleArena: ', g('option').idleArena)
+        // console.log('idleArenaValue: ', g('option').idleArenaValue)
+        // console.log(getValue('arena', true))
+        if (window.location.search == '?s=Battle&ss=ar' &&
+            g('option').idleArena && g('option').idleArenaValue) {
+            console.log("当前在竞技场页面，开始检测空闲竞技场")
             startUpdateArena(idleStart);
+        } else {
+            console.log("不在竞技场页面，或者未开启空闲竞技场")
         }
         setTimeout(autoSwitchIsekai, (g('option').isekaiTime * (Math.random() * 20 + 90) / 100) * _1s - (time(0) - idleStart));
     } catch (e) {console.error(e)}}
@@ -465,10 +477,11 @@ try {
         setPauseButton(parent);
         setPauseHotkey();
         setPauseEncounterButton(parent);
+        setPauseArenaButton(parent);
         // setTestButton(parent)
     }
 
-    // 战斗内按钮
+    // 战斗进行\暂停 按钮
     function setPauseButton(parent) {
         if (!g('option').pauseButton) {
             return;
@@ -504,6 +517,7 @@ try {
             }
         }, false);
     }
+    // 遭遇战进行\暂停 按钮
     function setPauseEncounterButton(parent) {
         // console.log("g encounter :", g('option').encounter)
         // if (!g('option').encounter) {
@@ -511,7 +525,7 @@ try {
         // }
         const button = parent.appendChild(cE('button'));
         // button.innerHTML = '<l0>暂停</l0><l1>暫停</l1><l2>Pause</l2>';
-        button.innerHTML = '<l0>⚔️ 进行中</l0><l1>暫停</l1><l2>Pause</l2>';
+        button.innerHTML = '<l0>⚔️ 遭遇战进行</l0><l1>暫停</l1><l2>Pause</l2>';
 
         button.className = 'pauseEncounter';
         button.onclick = pauseEncounter;
@@ -520,7 +534,25 @@ try {
         if (!g('option').encounter) { // 如果禁用
             document.title = _alert(-1, 'hvAutoAttack暂停中', 'hvAutoAttack暫停中', 'hvAutoAttack Paused');
             // button.innerHTML = '<l0>继续</l0><l1>繼續</l1><l2>Continue</l2>';
-            button.innerHTML = '<l0>🛡️ 已暂停</l0><l1>繼續</l1><l2>Continue</l2>';
+            button.innerHTML = '<l0>🛡️ 遭遇战暂停</l0><l1>繼續</l1><l2>Continue</l2>';
+
+            button.classList.remove('green');
+            button.classList.add('blue');
+        }
+        parent.appendChild(cE('br'));
+    }
+    // 竞技场进行\暂停 按钮
+    function setPauseArenaButton(parent) {
+        const button = parent.appendChild(cE('button'));
+        button.innerHTML = '<l0>⚔️ 竞技场进行</l0><l1>暫停</l1><l2>Pause</l2>';
+
+        button.className = 'pauseArena';
+        button.onclick = pauseArena;
+        button.classList.add('my_button');
+        button.classList.add('green');
+        if (!g('option').idleArena) { // 如果禁用
+            document.title = _alert(-1, 'hvAutoAttack暂停中', 'hvAutoAttack暫停中', 'hvAutoAttack Paused');
+            button.innerHTML = '<l0>🛡️ 竞技场暂停</l0><l1>繼續</l1><l2>Continue</l2>';
 
             button.classList.remove('green');
             button.classList.add('blue');
@@ -2576,7 +2608,7 @@ try {
         if (!g('option').encounter) {
             if (gE('.pauseEncounter')) {
                 button = gE('.pauseEncounter')
-                button.innerHTML = '<l0>⚔️ 进行中</l0><l1>暫停</l1><l2>Pause</l2>';
+                button.innerHTML = '<l0>⚔️ 遭遇战进行</l0><l1>暫停</l1><l2>Pause</l2>';
                 button.classList.remove('blue');
                 button.classList.add('green');
                 reverseEncounter()
@@ -2584,7 +2616,7 @@ try {
         } else {
             if (gE('.pauseEncounter')) {
                 button = gE('.pauseEncounter')
-                button.innerHTML = '<l0>🛡️ 已暂停</l0><l1>繼續</l1><l2>Continue</l2>';
+                button.innerHTML = '<l0>🛡️ 遭遇战暂停</l0><l1>繼續</l1><l2>Continue</l2>';
                 button.classList.remove('green');
                 button.classList.add('blue');
                 reverseEncounter()
@@ -2780,36 +2812,45 @@ try {
         return !needs.length;
     } catch (e) {console.error(e)} return false; }
 
-    async function asyncCheckRepair() { try {
-        if (!g('option').repair) {
-            return true;
-        }
-        if(getValue('disabled')){
-            await pauseAsync(_1s);
-            return await asyncCheckRepair();
-        }
-        logSwitchAsyncTask(arguments);
-        // const doc = $doc(await $ajax.fetch('?s=Forge&ss=re'));
-        const doc = $doc(await $ajax.fetch('?s=Bazaar&ss=am&screen=repair'));
-        let _repair = await $ajax.fetch(gE('#mainpane>script[src]', doc).src)
-        console.log(_repair)
-        const json = JSON.parse((_repair).match(/{.*}/)[0]);
-        const eqps = (await Promise.all(Array.from(gE('.eqp>[id]', 'all', doc)).map(async eqp => { try {
-            const id = eqp.id.match(/\d+/)[0];
-            const condition = 1 * json[id].d.match(/Condition: \d+ \/ \d+ \((\d+)%\)/)[1];
-            if (condition > g('option').repairValue) {
-                return;
+    async function asyncCheckRepair() {
+        try {
+            if (!g('option').repair) {
+                return true;
             }
-            return gE('.messagebox_error', $doc(await $ajax.fetch(`?s=Forge&ss=re`, `select_item=${id}`)))?.innerText ? undefined : id;
-        } catch (e) {console.error(e)}}))).filter(e => e);
-        if (eqps.length) {
-            // console.log('eqps need repair: ', eqps);
-            // document.title = `[R!]` + document.title;
-            prependTitle('[R!]')
+            if (getValue('disabled')) {
+                await pauseAsync(_1s);
+                return await asyncCheckRepair();
+            }
+            logSwitchAsyncTask(arguments);
+            // const doc = $doc(await $ajax.fetch('?s=Forge&ss=re'));
+            const doc = $doc(await $ajax.fetch('?s=Bazaar&ss=am&screen=repair'));
+            let _repair = await $ajax.fetch(gE('#mainpane>script[src]', doc).src)
+            console.log(_repair)
+            const json = JSON.parse((_repair).match(/{.*}/)[0]);
+            const eqps = (await Promise.all(Array.from(gE('.eqp>[id]', 'all', doc)).map(async eqp => {
+                try {
+                    const id = eqp.id.match(/\d+/)[0];
+                    const condition = 1 * json[id].d.match(/Condition: \d+ \/ \d+ \((\d+)%\)/)[1];
+                    if (condition > g('option').repairValue) {
+                        return;
+                    }
+                    return gE('.messagebox_error', $doc(await $ajax.fetch(`?s=Forge&ss=re`, `select_item=${id}`)))?.innerText ? undefined : id;
+                } catch (e) {
+                    console.error(e)
+                }
+            }))).filter(e => e);
+            if (eqps.length) {
+                // console.log('eqps need repair: ', eqps);
+                // document.title = `[R!]` + document.title;
+                prependTitle('[R!]')
+            }
+            logSwitchAsyncTask(arguments);
+            return !eqps.length;
+        } catch (e) {
+            console.error(e)
         }
-        logSwitchAsyncTask(arguments);
-        return !eqps.length;
-    } catch (e) {console.error(e)}; return false; }
+        return true;
+    }
 
     function checkStamina(low, cost) {
         let stamina = getValue('stamina');
@@ -2841,7 +2882,9 @@ try {
         }
     }
 
-    async function updateEncounter(engage, isInBattle) { try {
+    async function updateEncounter(engage, isInBattle) {
+        // console.log('updateEncounter')
+        try {
         if(getValue('disabled')){
             await pauseAsync(_1s);
             return await updateEncounter(engage, isInBattle);
@@ -2907,23 +2950,60 @@ try {
         $ajax.openNoFetch('https://e-hentai.org/news.php?encounter');
     }
 
-    async function startUpdateArena(idleStart, startIdleArena=true) { try {
-        const now = time(0);
-        if (!idleStart) {
-            await updateArena();
+    // 暂停、开启 自动竞技场
+    function pauseArena() {
+        if (!g('option').idleArena) {
+            if (gE('.pauseArena')) {
+                button = gE('.pauseArena')
+                button.innerHTML = '<l0>⚔️ 进行中</l0><l1>暫停</l1><l2>Pause</l2>';
+                button.classList.remove('blue');
+                button.classList.add('green');
+                reverseArena()
+            }
+        } else {
+            if (gE('.pauseArena')) {
+                button = gE('.pauseArena')
+                button.innerHTML = '<l0>🛡️ 已暂停</l0><l1>繼續</l1><l2>Continue</l2>';
+                button.classList.remove('green');
+                button.classList.add('blue');
+                reverseArena()
+            }
         }
-        let timeout = g('option').idleArenaTime * _1s;
-        if (idleStart) {
-            timeout -= time(0) - idleStart;
+    }
+    function reverseArena() {
+        let _option = getValue('option')
+        _option.idleArena = !_option.idleArena
+        setValue('option', _option)
+        g('option').idleArena = !g('option').idleArena
+
+        goto()
+    }
+
+    // 竞技场
+    async function startUpdateArena(idleStart, startIdleArena = true) {
+        console.log('startUpdateArena')
+        console.log(getValue('arena', true))
+        try {
+            const now = time(0);
+            if (!idleStart) {
+                await updateArena();
+            }
+            let timeout = g('option').idleArenaTime * _1s;
+            if (idleStart) {
+                timeout -= time(0) - idleStart;
+            }
+            if (startIdleArena) {
+                setTimeout(idleArena, timeout);
+            }
+            const last = getValue('arena', true)?.date ?? now;
+            setTimeout(startUpdateArena, Math.max(0, Math.floor(last / _1d + 1) * _1d - now));
+        } catch (e) {
+            console.error(e)
         }
-        if(startIdleArena){
-            setTimeout(idleArena, timeout);
-        }
-        const last = getValue('arena', true)?.date ?? now;
-        setTimeout(startUpdateArena, Math.max(0, Math.floor(last / _1d + 1) * _1d - now));
-    } catch (e) {console.error(e)}}
+    }
 
     async function updateArena(forceUpdateToken = false) { try {
+        console.log('updateArena')
         if(getValue('disabled')){
             await pauseAsync(_1s);
             return await updateArena(forceUpdateToken);
@@ -2948,8 +3028,8 @@ try {
                     return;
                 }
                 gE('img[src*="startchallenge.png"]', 'all', doc).forEach((_) => {
-                    const temp = _.getAttribute('onclick').match(/init_battle\((\d+),\d+(,'(.*?)')?\)/);
-                    arena.token[temp[1]] = temp[2];
+                    const temp = _.getAttribute('onclick').match(/init_battle\((\d+),(\d+)\)/);
+                    arena.token[temp[1]] = temp[2]?temp[2]:0;
                 });
             } catch (e) {console.error(e)}}));
         }
@@ -2958,10 +3038,13 @@ try {
             arena.gr = g('option').idleArenaGrTime;
             arena.arrayDone = [];
         }
+        console.log('arena.arrayDone: ', arena.arrayDone)
+
         if (!isToday || !arena.isOptionUpdated) {
             arena.array = g('option').idleArenaValue?.split(',') ?? [];
             arena.array.reverse();
         }
+        console.log(arena)
         return setValue('arena', arena);
     } catch (e) {console.error(e)}}
 
@@ -2989,95 +3072,128 @@ try {
         }
     }
 
-    async function idleArena() { try { // 闲置竞技场
-        let arena = getValue('arena', true);
-        console.log('arena:', getValue('arena', true));
-        if (arena.array.length === 0) {
-            setTimeout(autoSwitchIsekai, (g('option').isekaiTime * (Math.random() * 20 + 90) / 100) * _1s);
-            return;
-        }
-        logSwitchAsyncTask(arguments);
-        const array = [...arena.array];
-        let id;
-        const RBundone = [];
-        while (array.length > 0) {
-            id = array.pop() * 1;
-            id = isNaN(id) ? 'gr' : id;
-            if(arena.arrayDone?.includes(id)){
-                id = undefined;
-                continue;
-            }
-            if (id in arena.token) {
-                break;
-            }
-            if (id >= 105) {
-                arena.token = (await updateArena(true)).token;
-                if (id in arena.token) {
-                    break;
-                }
-            }
-            id = undefined;
-        }
-        if (!id) {
-            setValue('arena', arena);
-            logSwitchAsyncTask(arguments);
-            return;
-        }
-        let staminaCost = {
-            1: 2, 3: 4, 5: 6, 8: 8, 9: 10,
-            11: 12, 12: 15, 13: 20, 15: 25, 16: 30,
-            17: 35, 19: 40, 20: 45, 21: 50, 23: 55,
-            24: 60, 26: 65, 27: 70, 28: 75, 29: 80,
-            32: 85, 33: 90, 34: 95, 35: 100,
-            105: 1, 106: 1, 107: 1, 108: 1, 109: 1, 110: 1, 111: 1, 112: 1,
-            gr: arena.gr
-        }
-        let stamina = getValue('stamina');
-        const lastTime = getValue('staminaTime');
-        let timeNow = Math.floor(time(0) / 1000 / 60 / 60);
-        stamina += lastTime ? timeNow - lastTime : 0;
-        for (let key in staminaCost) {
-            staminaCost[key] *= (isIsekai ? 2 : 1) * (stamina >= 60 ? 0.03 : 0.02)
-        }
-        staminaCost.gr += 1
-
-        let href, cost;
-        let token = arena.token[id];
-        const key = id;
-        if (key === 'gr') {
-            if (arena.gr <= 0) {
-                setValue('arena', arena);
-                idleArena();
-                arena.arrayDone.push('gr');
+    // 闲置竞技场
+    async function idleArena() {
+        try {
+            // console.log('idleArena')
+            let encounter = getEncounter()
+            console.log("checkTime:", encounter[0].encountered)
+            let arena = getValue('arena', true);
+            console.log('arena:', arena);
+            if (arena.array.length === 0) {
+                setTimeout(autoSwitchIsekai, (g('option').isekaiTime * (Math.random() * 20 + 90) / 100) * _1s);
                 return;
             }
-            arena.gr--;
-            href = 'gr';
-            key = 1;
-            cost = staminaCost.gr;
-        } else if (key >= 105) {
-            href = 'rb';
-        } else if (key >= 19) {
-            href = 'ar&page=2';
-        } else {
-            href = 'ar';
-        }
-        cost ??= staminaCost[key];
-        if (!checkBattleReady(idleArena, { staminaCost: cost, checkEncounter: true })) {
             logSwitchAsyncTask(arguments);
-            return;
-        }
-        // document.title = _alert(-1, '闲置竞技场开始', '閒置競技場開始', 'Idle Arena start');
+            const array = [...arena.array];
+            let id;
+            const RBundone = [];
+            const arenaMin = {
+                1: 1, 3: 1, 5: 1, 8: 1, 9: 1,
+                11: 3, 12: 3, 13: 3,
+                15: 5, 16: 5, 17: 5,
+                19: 10, 20: 10, 21: 10,
+                23: 15, 24: 15, 26: 15, 27: 15, 28: 15,
+                29: 20, 32: 20, 33: 29, 34: 29, 35: 30,
+            }
 
-        let idleTitle = _alert(-1, '闲置竞技场开始', '閒置競技場開始', 'Idle Arena start');
-        updateTitleWithLock(idleTitle);
-        if(key !== 'gr'){
-            arena.arrayDone.push(key);
+            // 判断剩余时间是否符合设定要求
+            const last = encounter[0]?.time ?? getValue('lastEH', true) ?? 0; // 上次遭遇 或 上次打开EH 或 0
+            const now = time(0);
+            let cd = _1h / 2 + last - now + 15 * _1s;
+            let remainMin = Math.trunc(cd/1000/60)
+            console.log('cd:', remainMin, ':', Math.trunc(cd/1000%60))
+
+            while (array.length > 0) {
+                id = array.pop() * 1;
+                // console.log('idleArena id: ', id)
+                id = isNaN(id) ? 'gr' : id;
+                if (arena.arrayDone?.includes(id)) {
+                    id = undefined;
+                    continue;
+                }
+                // console.log('id in arena.token: ', id in arena.token)
+                console.log("剩余时间：", remainMin, "设定的时间：", (arenaMin[id]?arenaMin[id]:0))
+                if (id in arena.token) {
+                    if(remainMin > (arenaMin[id]?arenaMin[id]:0)) {
+                        break;
+                    } else {
+                        console.log("剩余时间不够")
+                    }
+                }
+                if (id >= 105) {
+                    arena.token = (await updateArena(true)).token;
+                    if (id in arena.token) {
+                        break;
+                    }
+                }
+                id = undefined;
+            }
+            if (!id) {
+                setValue('arena', arena);
+                logSwitchAsyncTask(arguments);
+                return;
+            }
+            // 精力花费
+            let staminaCost = {
+                1: 2, 3: 4, 5: 6, 8: 8, 9: 10,
+                11: 12, 12: 15, 13: 20,
+                15: 25, 16: 30, 17: 35,
+                19: 40, 20: 45, 21: 50,
+                23: 55, 24: 60, 26: 65, 27: 70, 28: 75,
+                29: 80, 32: 85, 33: 90, 34: 95, 35: 100,
+                105: 1, 106: 1, 107: 1, 108: 1, 109: 1, 110: 1, 111: 1, 112: 1,
+                gr: arena.gr
+            }
+            let stamina = getValue('stamina');
+            const lastTime = getValue('staminaTime');
+            let timeNow = Math.floor(time(0) / 1000 / 60 / 60);
+            stamina += lastTime ? timeNow - lastTime : 0;
+            for (let key in staminaCost) {
+                staminaCost[key] *= (isIsekai ? 2 : 1) * (stamina >= 60 ? 0.03 : 0.02)
+            }
+            staminaCost.gr += 1
+
+            let href, cost;
+            let token = arena.token[id];
+            const key = id;
+            if (key === 'gr') {
+                if (arena.gr <= 0) {
+                    setValue('arena', arena);
+                    idleArena();
+                    arena.arrayDone.push('gr');
+                    return;
+                }
+                arena.gr--;
+                href = 'gr';
+                key = 1;
+                cost = staminaCost.gr;
+            } else if (key >= 105) {
+                href = 'rb';
+            } else {
+                href = 'ar';
+                token = e("initform").querySelector('input[name="postoken"]').value
+            }
+            cost ??= staminaCost[key];
+            if (!checkBattleReady(idleArena, {staminaCost: cost, checkEncounter: true})) {
+                logSwitchAsyncTask(arguments);
+                return;
+            }
+
+            let idleTitle = _alert(-1, '闲置竞技场开始', '閒置競技場開始', 'Idle Arena start');
+            updateTitleWithLock(idleTitle);
+            if (key !== 'gr') {
+                arena.arrayDone.push(key);
+            }
+
+            setValue('arena', arena);
+            $ajax.open(`?s=Battle&ss=${href}`, `initid=${String(key)}&postoken=${token}`);
+            // $ajax.open(`?s=Battle&ss=${href}`, `initid=${String(key)}&inittoken=${token}`);
+            logSwitchAsyncTask(arguments);
+        } catch (e) {
+            console.error(e)
         }
-        setValue('arena', arena);
-        $ajax.open(`?s=Battle&ss=${href}`, `initid=${String(key)}&inittoken=${token}`);
-        logSwitchAsyncTask(arguments);
-    } catch (e) {console.error(e)}}
+    }
 
     function onBattle() {
         if (gE('#navbar')) return; // 不在战斗中
