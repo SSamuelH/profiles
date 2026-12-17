@@ -6,7 +6,7 @@
 // @description  HV auto attack script, for the first user, should configure before use it.
 // @description:zh-CN HV自动打怪脚本，初次使用，请先设置好选项，请确认字体设置正常
 // @description:zh-TW HV自動打怪腳本，初次使用，請先設置好選項，請確認字體設置正常
-// @version      2.90.2026-6-8
+// @version      2.90.2026-12-15
 // @author       dodying
 // @namespace    https://github.com/dodying/
 // @supportURL   https://github.com/dodying/UserJs/issues
@@ -25,6 +25,7 @@
 // @grant        GM_getValue
 // @grant        GM_notification
 // @grant        GM_xmlhttpRequest
+// @grant        GM_registerMenuCommand
 // @grant        unsafeWindow
 // @run-at       document-end
 // ==/UserScript==
@@ -53,6 +54,11 @@ const _1s = 1000;
 const _1m = 60 * _1s;
 const _1h = 60 * _1m;
 const _1d = 24 * _1h;
+
+// 自动任务
+const TARGET_HOUR   = 8;
+const TARGET_MINUTE = 0;
+const STORAGE_KEY   = 'last_run_date';   // 记录最后执行的日期
 
 try {
     // 按钮组到底部的距离
@@ -537,14 +543,14 @@ try {
             button.innerHTML = '<l0>🛡️ 遭遇战暂停</l0><l1>繼續</l1><l2>Continue</l2>';
 
             button.classList.remove('green');
-            button.classList.add('blue');
+            button.classList.add('black');
         }
         parent.appendChild(cE('br'));
     }
     // 竞技场进行\暂停 按钮
     function setPauseArenaButton(parent) {
         const button = parent.appendChild(cE('button'));
-        button.innerHTML = '<l0>⚔️ 竞技场进行</l0><l1>暫停</l1><l2>Pause</l2>';
+        button.innerHTML = '<l0>🏟️ 竞技场进行</l0><l1>暫停</l1><l2>Pause</l2>';
 
         button.className = 'pauseArena';
         button.onclick = pauseArena;
@@ -552,10 +558,10 @@ try {
         button.classList.add('green');
         if (!g('option').idleArena) { // 如果禁用
             document.title = _alert(-1, 'hvAutoAttack暂停中', 'hvAutoAttack暫停中', 'hvAutoAttack Paused');
-            button.innerHTML = '<l0>🛡️ 竞技场暂停</l0><l1>繼續</l1><l2>Continue</l2>';
+            button.innerHTML = '<l0>🔗 竞技场暂停</l0><l1>繼續</l1><l2>Continue</l2>';
 
             button.classList.remove('green');
-            button.classList.add('blue');
+            button.classList.add('gray');
         }
     }
 
@@ -892,7 +898,9 @@ try {
             ".my_button.red {background: linear-gradient(to right,#700f46,#d61361,#f41445,#fc1e39,#ff4f28,#ffb11e); }",
             ".my_button.orange {background: linear-gradient(to right, #701a00, #d8420f, #ff9e1e, #ffd944); }",
             ".my_button.yellow {background: linear-gradient(to right, #D9E021,#FCEE21,#f5ce62,#FBB03B); }",
+            ".my_button.purple {color: white; background: linear-gradient(to right, #6B8DD6,#667eea,#8E37D7,#764ba2);}",
             ".my_button.gray {background: linear-gradient(to right, #5e5e5e, #878787); }",
+            ".my_button.black {background: linear-gradient(to right, #000000, #2e2e2e, #3e3e3e, #4e4e4e);}",
             ".my_button.translucence {color: #888888; background: linear-gradient(to right, rgba(0, 0, 0, 0.2), rgba(70, 70, 70, 0.2), rgba(135, 135, 135, 0.2)); }",
             // 怪物标号用数字替代字母，目前弃用
             // '#pane_monster{counter-reset:order;}',
@@ -2609,7 +2617,7 @@ try {
             if (gE('.pauseEncounter')) {
                 button = gE('.pauseEncounter')
                 button.innerHTML = '<l0>⚔️ 遭遇战进行</l0><l1>暫停</l1><l2>Pause</l2>';
-                button.classList.remove('blue');
+                button.classList.remove('black');
                 button.classList.add('green');
                 reverseEncounter()
             }
@@ -2618,7 +2626,7 @@ try {
                 button = gE('.pauseEncounter')
                 button.innerHTML = '<l0>🛡️ 遭遇战暂停</l0><l1>繼續</l1><l2>Continue</l2>';
                 button.classList.remove('green');
-                button.classList.add('blue');
+                button.classList.add('black');
                 reverseEncounter()
             }
         }
@@ -2955,17 +2963,17 @@ try {
         if (!g('option').idleArena) {
             if (gE('.pauseArena')) {
                 button = gE('.pauseArena')
-                button.innerHTML = '<l0>⚔️ 进行中</l0><l1>暫停</l1><l2>Pause</l2>';
-                button.classList.remove('blue');
+                button.innerHTML = '<l0>🏟️ 竞技场进行</l0><l1>暫停</l1><l2>Pause</l2>';
+                button.classList.remove('gray');
                 button.classList.add('green');
                 reverseArena()
             }
         } else {
             if (gE('.pauseArena')) {
                 button = gE('.pauseArena')
-                button.innerHTML = '<l0>🛡️ 已暂停</l0><l1>繼續</l1><l2>Continue</l2>';
+                button.innerHTML = '<l0>🔗 竞技场暂停</l0><l1>繼續</l1><l2>Continue</l2>';
                 button.classList.remove('green');
-                button.classList.add('blue');
+                button.classList.add('gray');
                 reverseArena()
             }
         }
@@ -3180,7 +3188,7 @@ try {
                 return;
             }
 
-            let idleTitle = _alert(-1, '闲置竞技场开始', '閒置競技場開始', 'Idle Arena start');
+            let idleTitle = _alert(-1, '🏟️闲置竞技场开始', '🏟️閒置競技場開始', 'Idle Arena start');
             updateTitleWithLock(idleTitle);
             if (key !== 'gr') {
                 arena.arrayDone.push(key);
@@ -5245,6 +5253,86 @@ try {
         }
     }
 
+    // ===== 1. 执行定时任务 =====
+    function doTask() {
+        console.log('[定时任务] 执行于', new Date().toLocaleString());
+        let _option = getValue('option')
+
+        // 关掉自动竞技场
+        _option.idleArena = false
+        setValue('option', _option)
+    }
+
+    // ===== 2. 工具：获取今天的日期字符串（YYYY-MM-DD）=====
+    function todayStr() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    // ===== 3. 工具：计算到下一个目标时间点的毫秒数 =====
+    function msUntilNextTarget() {
+        const now = new Date();
+        const next = new Date();
+        next.setHours(TARGET_HOUR, TARGET_MINUTE, 0, 0);
+        // 如果今天的目标时间已经过了，就顺延到明天
+        if (next <= now) {
+            next.setDate(next.getDate() + 1);
+        }
+        return next - now;
+    }
+
+    // ===== 4. 执行并记录（带"今天是否已执行"判断）=====
+    function runAndRecord() {
+        const today = todayStr();
+        if (GM_getValue(STORAGE_KEY, '') === today) {
+            console.log('[定时任务] 今天已执行过，跳过');
+            return;
+        }
+        GM_setValue(STORAGE_KEY, today);
+        doTask();
+    }
+
+    // ===== 5. 调度：安排下一次触发 =====
+    function schedule() {
+        const delay = msUntilNextTarget();
+        console.log(`[定时任务] 下次执行将在 ${(delay / 1000 / 60).toFixed(1)} 分钟后`);
+
+        setTimeout(() => {
+            // 关键：定时器可能被浏览器节流导致延迟，
+            // 这里用"当天日期"判断，而不是相信时间点精确性
+            runAndRecord();
+            // 触发完，重新调度下一天（注意：避免递归过深用 setTimeout 而非 while）
+            schedule();
+        }, delay);
+    }
+
+    // ===== 6. 页面加载时的补执行检查 =====
+    function checkMissedRun() {
+        const now = new Date();
+        const todayTarget = new Date();
+        todayTarget.setHours(TARGET_HOUR, TARGET_MINUTE, 0, 0);
+
+        // 情况 A：今天 8 点已过，且今天没执行过 → 立即补执行
+        if (now >= todayTarget && GM_getValue(STORAGE_KEY, '') !== todayStr()) {
+            console.log('[定时任务] 检测到今日已过执行时间且未执行，补执行');
+            runAndRecord();
+        }
+    }
+
+    // ===== 7. 启动 =====
+    checkMissedRun();   // 先检查是否需要补执行
+    schedule();         // 再安排下一次
+
+    // ===== 8. 可选：注册菜单按钮手动触发（调试用）=====
+    GM_registerMenuCommand('🔧 立即手动执行任务', () => {
+        doTask();
+    });
+    GM_registerMenuCommand('🗑️ 清除执行记录', () => {
+        GM_setValue(STORAGE_KEY, '');
+        alert('已清除执行记录');
+    });
+
     document.addEventListener('keydown', (e) => {
         // ESC 键：无论焦点在哪，都尝试关闭面板
         if (e.key === 'Escape') {
@@ -5269,6 +5357,20 @@ try {
         if (e.key === ";" || e.key === "F1") {
             e.preventDefault();
             toggleUsagePanel('Usage');
+        }
+        // ← 键
+        if (e.key === "ArrowLeft") {
+            const nodes = gE('#market_itemheader')?.querySelectorAll('a')
+            if(nodes && nodes.length == 3) {
+                nodes[0].click()
+            }
+        }
+        // → 键
+        if (e.key === "ArrowRight") {
+            const nodes = gE('#market_itemheader')?.querySelectorAll('a')
+            if(nodes && nodes.length == 3) {
+                nodes[2].click()
+            }
         }
     }, false);
     // ===== 快捷键结束 =====
