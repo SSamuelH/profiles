@@ -44,6 +44,29 @@ function Aria2Download(name, dir, referer, url) {
     RPC(jsonTemp, params)
 }
 
+function Aria2Download(url, dir) {
+    const uuid = formatDate(new Date(), 'YYYYMMddhhmm') + getShort5()
+
+    let jsonTemp = {
+        "jsonrpc": "2.0",
+        "id": uuid,
+        "method": "aria2.addUri",
+    }
+
+    let params = [
+        `token:${RPC_SECRET}`,
+        [url.trim()],
+        {
+            dir: dir,
+            header:[
+                'user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36',
+            ]
+        }
+    ]
+
+    RPC(jsonTemp, params)
+}
+
 function RPC(json, params) {
     json.params = params
     console.log(json)
