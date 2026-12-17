@@ -67,7 +67,7 @@ function Aria2DownloadPush(url, dir) {
     RPC(jsonTemp, params)
 }
 
-function Aria2DownloadWithReferer(name, dir, referer, url) {
+function Aria2DownloadWithReferer(url, dir, name, referer) {
     const uuid = formatDate(new Date(), 'YYYYMMddhhmm') + getShort5()
 
     let jsonTemp = {
