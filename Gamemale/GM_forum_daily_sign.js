@@ -1,9 +1,11 @@
 // ==UserScript==
-// @name         GM论坛每日自动签到
+// @name         GM论坛每日签到检查
 // @id           GM_forum_daily_sign.js
 // @description  右下角有小菜单栏速通签到日志投票，一键批量送勋章，延时回帖
+// @icon         https://www.gamemale.com/template/mwt2/extend/img/favicon.ico
 // @version      V1.1
 // @license      GNU General Public License v3.0
+// @match        https://www.gamemale.com/
 // @match        https://www.gamemale.com/forum.php*
 // @match        https://www.gamemale.com/k_misign-sign.html
 // @run-at       document-end
