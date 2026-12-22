@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HentaiVerse sell T2-T6 trophies
 // @desc         一键售卖奖杯
-// @version      2026-7-15
+// @version      2026.12.19
 // @icon         https://hentaiverse.org/y/favicon.png
 // @supportURL   https://forums.e-hentai.org/index.php?showtopic=291628
 // @match        https://hentaiverse.org/?s=Bazaar&ss=mk&screen=browseitems&filter=tr
@@ -19,18 +19,18 @@ el.onclick = async () => {
     let credit = 0;
     for (const [itemid, itemname, default_price] of [
         // Add/Remove the item ID and name of thophies you want to sell/not sell
-        [30016, 'ManBearPig Tail (T2)', 680],
-        [30017, 'Holy Hand Grenade of Antioch (T2)', 680],
-        [30018, 'Mithra\'s Flower (T2)', 680],
-        [30019, 'Dalek Voicebox (T2)', 680],
-        [30020, 'Lock of Blue Hair (T2)', 680],
-        [30021, 'Bunny-Girl Costume (T3)', 1250],
-        [30022, 'Hinamatsuri Doll (T3)', 1250],
-        [30023, 'Broken Glasses (T3)', 1250],
+        [30016, 'ManBearPig Tail (T2)', 550],
+        [30017, 'Holy Hand Grenade of Antioch (T2)', 550],
+        [30018, 'Mithra\'s Flower (T2)', 550],
+        [30019, 'Dalek Voicebox (T2)', 550],
+        [30020, 'Lock of Blue Hair (T2)', 550],
+        [30021, 'Bunny-Girl Costume (T3)', 1400],
+        [30022, 'Hinamatsuri Doll (T3)', 1400],
+        [30023, 'Broken Glasses (T3)', 1400],
         // [30024, 'Black T-Shirt (T4)', 3600],
-        [30030, 'Sapling (T4)', 3200],
+        [30030, 'Sapling (T4)', 2800],
         // [30031, 'Unicorn Horn (T5)', 7500],
-        [30032, 'Noodly Appendage (T6)', 34600],
+        [30032, 'Noodly Appendage (T6)', 32000],
     ]) {
         el.innerText = `出售 ${itemname} (获取库存)`;
         const url = `https://hentaiverse.org/?s=Bazaar&ss=mk&screen=browseitems&filter=tr&itemid=${itemid}`;

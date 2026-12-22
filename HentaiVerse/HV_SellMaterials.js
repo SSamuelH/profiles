@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         HentaiVerse sell Materials
 // @desc         一键售卖材料
-// @version      2026-7-15
+// @version      2026.12.19
 // @icon         https://hentaiverse.org/y/favicon.png
 // @supportURL   https://forums.e-hentai.org/index.php?showtopic=291628
 // @match        https://hentaiverse.org/?s=Bazaar&ss=mk&screen=browseitems&filter=ma
@@ -20,8 +20,8 @@ el.onclick = async () => {
     for (const [itemid, itemname, default_price] of [
         // Add/Remove the item ID and name of thophies you want to sell/not sell
         // [60001, 'Low-Grade Cloth', 20],
-        [60002, 'Mid-Grade Cloth', 775],
-        [60003, 'High-Grade Cloth', 4460],
+        [60002, 'Mid-Grade Cloth', 454],
+        [60003, 'High-Grade Cloth', 4360],
     ]) {
         el.innerText = `出售 ${itemname} (获取库存)`;
         const url = `https://hentaiverse.org/?s=Bazaar&ss=mk&screen=browseitems&filter=ma&itemid=${itemid}`;
