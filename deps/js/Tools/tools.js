@@ -8,9 +8,9 @@ const timer = function (_milliseconds, _callback) {
 // 转义不能作为文件名的字符
 function transfer(text) {
     return text
-        .replace(/\n/g, ' ')
+        .vreplace(/\n/g, ' ')
         // .replace(/\!/g, '%21')
-        .replace(/\?/g, '%3F')
+        .replace(/\?/g, '？')
         // .replace(/:/g, '%3A')
         .replace(/:/g, '：')
         .replace(/"/g, '%22')
