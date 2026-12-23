@@ -44,7 +44,7 @@ function Aria2Download(name, dir, referer, url) {
     RPC(jsonTemp, params)
 }
 
-function Aria2DownloadPush(url, dir) {
+function Aria2DownloadPush(url, dir, name) {
     const uuid = formatDate(new Date(), 'YYYYMMddhhmm') + getShort5()
 
     let jsonTemp = {
@@ -58,6 +58,7 @@ function Aria2DownloadPush(url, dir) {
         [url.trim()],
         {
             dir: dir,
+            out: name,
             header:[
                 'user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36',
             ]
